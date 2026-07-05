@@ -455,7 +455,17 @@ body,
 .settings {
   flex: 1;
   overflow-y: auto;
-  padding: 16px 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.setting-card {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
 }
 
 .setting-label {
@@ -464,11 +474,7 @@ body,
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-dim);
-  margin: 14px 0 8px;
-}
-
-.setting-label:first-child {
-  margin-top: 0;
+  margin-bottom: 10px;
 }
 
 .animal-row {
@@ -485,11 +491,12 @@ body,
   padding: 10px 4px;
   border-radius: 12px;
   border: 1px solid var(--border);
-  background: #050505;
+  background: rgba(0, 0, 0, 0.35);
   color: var(--text-dim);
   font-size: 11px;
   cursor: pointer;
   text-transform: capitalize;
+  transition: border-color 0.15s ease;
 }
 
 .animal-pick .pixel-grid {
@@ -534,10 +541,18 @@ body,
 .setting-toggle {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 18px;
+  gap: 10px;
   font-size: 13px;
   cursor: pointer;
+  padding: 6px 0;
+  line-height: 1.4;
+}
+
+.setting-toggle input {
+  accent-color: var(--accent);
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
 }
 
 .ring-grid {
@@ -550,19 +565,35 @@ body,
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 8px 2px 6px;
+  gap: 5px;
+  padding: 9px 2px 7px;
   border-radius: 10px;
   border: 1px solid var(--border);
-  background: #050505;
+  background: rgba(0, 0, 0, 0.35);
   color: var(--text-dim);
   font-size: 10px;
   cursor: pointer;
+  transition: border-color 0.15s ease;
 }
 
 .ring-pick.picked {
   border-color: var(--matrix);
   color: var(--text);
+}
+
+/* perf: previews are paused unless hovered or selected — 12 always-running
+   rings (216 animated dots) made the settings page lag */
+.ring-pick .ring-dot,
+.ring-pick .pixel-ring {
+  animation-play-state: paused;
+  box-shadow: none !important;
+}
+
+.ring-pick:hover .ring-dot,
+.ring-pick:hover .pixel-ring,
+.ring-pick.picked .ring-dot,
+.ring-pick.picked .pixel-ring {
+  animation-play-state: running;
 }
 
 .ring-preview {
@@ -630,7 +661,7 @@ body,
 .setting-hint {
   font-size: 11px;
   color: var(--text-dim);
-  margin-top: 6px;
+  margin: 2px 0 10px;
   line-height: 1.5;
 }
 
@@ -891,12 +922,13 @@ body,
 
 .approval-stack {
   flex-shrink: 0;
-  padding: 10px 12px 0;
+  padding: 14px 14px 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   max-height: 40vh;
   overflow-y: auto;
+  border-bottom: 1px solid var(--border);
 }
 
 .msg-tool-detail {
@@ -914,26 +946,31 @@ body,
 .permission-card {
   align-self: stretch;
   border: 1px solid var(--amber);
-  border-radius: 12px;
-  padding: 10px 12px;
+  border-radius: 14px;
+  padding: 14px 16px;
   background: rgba(230, 162, 60, 0.08);
 }
 
 .permission-head {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
 }
 
 .permission-input {
   font-size: 11px;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
   color: var(--text-dim);
-  max-height: 120px;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 8px;
+  padding: 10px 12px;
+  max-height: 130px;
   overflow: auto;
   white-space: pre-wrap;
   word-break: break-all;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
   user-select: text;
+  line-height: 1.55;
 }
 
 .permission-actions {

@@ -48,6 +48,7 @@ async function boot(): Promise<void> {
       .filter((s) => s.state !== 'stale')
       .map((s) => s.projectName)
   )
+  visibility.editorHiding = getSettings().hideInVSCode
   visibility.start()
   setupTray()
   setupIpc()
@@ -223,7 +224,11 @@ function setupIpc(): void {
   })
   ipcMain.on('snooze', (_e, minutes: number) => visibility?.snooze(minutes))
   ipcMain.handle('settings:get', () => getSettings())
-  ipcMain.handle('settings:set', (_e, patch: Partial<AppSettings>) => setSettings(patch))
+  ipcMain.handle('settings:set', (_e, patch: Partial<AppSettings>) => {
+    const next = setSettings(patch)
+    if (visibility) visibility.editorHiding = next.hideInVSCode
+    return next
+  })
 }
 
 app.on('window-all-closed', () => {

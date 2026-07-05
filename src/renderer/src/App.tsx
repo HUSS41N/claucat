@@ -13,7 +13,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   animal: 'cat',
   launchAtLogin: true,
   theme: 'glyph',
-  ringStyle: 'chase'
+  ringStyle: 'chase',
+  hideInVSCode: true
 }
 
 export function App(): JSX.Element {

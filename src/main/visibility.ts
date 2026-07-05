@@ -23,6 +23,8 @@ export class VisibilityManager {
   private clearPolls = 0
   /** last frontmost app that wasn't us — used by half-screen split */
   lastOtherApp = ''
+  /** user setting: hide the bubble while a tracked project's editor is focused */
+  editorHiding = true
 
   constructor(win: BrowserWindow, projectNames: () => string[]) {
     this.win = win
@@ -104,7 +106,7 @@ export class VisibilityManager {
           // hide immediately; require 3 consecutive clear polls before showing
           // again, so transient VS Code popups (new-terminal picker, quick open)
           // don't flash the bubble onto the screen
-          if (inVSCode && onTrackedProject) {
+          if (inVSCode && onTrackedProject && this.editorHiding) {
             this.clearPolls = 0
             this.hiddenForEditor = true
           } else {

@@ -65,6 +65,8 @@ export interface AppSettings {
   launchAtLogin: boolean
   theme: string
   ringStyle: string
+  /** auto-hide the bubble while a tracked project's VS Code window is focused */
+  hideInVSCode: boolean
 }
 
 export interface OverlayApi {

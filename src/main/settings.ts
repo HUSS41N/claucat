@@ -9,7 +9,8 @@ const DEFAULTS: AppSettings = {
   animal: 'cat',
   launchAtLogin: true,
   theme: 'glyph',
-  ringStyle: 'chase'
+  ringStyle: 'chase',
+  hideInVSCode: true
 }
 
 const ANIMALS: Animal[] = ['cat', 'dog', 'bunny', 'fox']
@@ -29,7 +30,8 @@ export function getSettings(): AppSettings {
       animal: ANIMALS.includes(raw.animal) ? raw.animal : DEFAULTS.animal,
       launchAtLogin: typeof raw.launchAtLogin === 'boolean' ? raw.launchAtLogin : DEFAULTS.launchAtLogin,
       theme: THEME_IDS.includes(raw.theme) ? raw.theme : DEFAULTS.theme,
-      ringStyle: RING_STYLE_IDS.includes(raw.ringStyle) ? raw.ringStyle : DEFAULTS.ringStyle
+      ringStyle: RING_STYLE_IDS.includes(raw.ringStyle) ? raw.ringStyle : DEFAULTS.ringStyle,
+      hideInVSCode: typeof raw.hideInVSCode === 'boolean' ? raw.hideInVSCode : DEFAULTS.hideInVSCode
     }
   } catch {
     cached = { ...DEFAULTS }
