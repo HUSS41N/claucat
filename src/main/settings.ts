@@ -2,11 +2,14 @@ import { app } from 'electron'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { AppSettings, Animal } from '../shared/types'
+import { THEME_IDS, RING_STYLE_IDS } from '../shared/themes'
 
 const DEFAULTS: AppSettings = {
   matrixColor: '#ffffff',
   animal: 'cat',
-  launchAtLogin: true
+  launchAtLogin: true,
+  theme: 'glyph',
+  ringStyle: 'chase'
 }
 
 const ANIMALS: Animal[] = ['cat', 'dog', 'bunny', 'fox']
@@ -24,7 +27,9 @@ export function getSettings(): AppSettings {
     cached = {
       matrixColor: /^#[0-9a-f]{6}$/i.test(raw.matrixColor) ? raw.matrixColor : DEFAULTS.matrixColor,
       animal: ANIMALS.includes(raw.animal) ? raw.animal : DEFAULTS.animal,
-      launchAtLogin: typeof raw.launchAtLogin === 'boolean' ? raw.launchAtLogin : DEFAULTS.launchAtLogin
+      launchAtLogin: typeof raw.launchAtLogin === 'boolean' ? raw.launchAtLogin : DEFAULTS.launchAtLogin,
+      theme: THEME_IDS.includes(raw.theme) ? raw.theme : DEFAULTS.theme,
+      ringStyle: RING_STYLE_IDS.includes(raw.ringStyle) ? raw.ringStyle : DEFAULTS.ringStyle
     }
   } catch {
     cached = { ...DEFAULTS }
@@ -36,6 +41,8 @@ export function setSettings(patch: Partial<AppSettings>): AppSettings {
   const next = { ...getSettings(), ...patch }
   if (!/^#[0-9a-f]{6}$/i.test(next.matrixColor)) next.matrixColor = DEFAULTS.matrixColor
   if (!ANIMALS.includes(next.animal)) next.animal = DEFAULTS.animal
+  if (!THEME_IDS.includes(next.theme)) next.theme = DEFAULTS.theme
+  if (!RING_STYLE_IDS.includes(next.ringStyle)) next.ringStyle = DEFAULTS.ringStyle
   cached = next
   try {
     writeFileSync(settingsPath(), JSON.stringify(next, null, 2))

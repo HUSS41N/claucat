@@ -5,6 +5,8 @@ const WORKING_WORDS = ['Thinking', 'Scheming', 'Brewing', 'Pondering', 'Cooking'
 
 interface Props {
   session: SessionSummary
+  half: boolean
+  onToggleHalf: () => void
   onBack: () => void
   onCollapse: () => void
 }
@@ -15,7 +17,7 @@ interface PermissionRequest {
   inputPreview: string
 }
 
-export function ChatView({ session, onBack, onCollapse }: Props): JSX.Element {
+export function ChatView({ session, half, onToggleHalf, onBack, onCollapse }: Props): JSX.Element {
   const [entries, setEntries] = useState<TranscriptEntry[]>([])
   const [draft, setDraft] = useState('')
   const [sending, setSending] = useState(false)
@@ -89,6 +91,13 @@ export function ChatView({ session, onBack, onCollapse }: Props): JSX.Element {
           <span className={`dot dot-${session.state}`} />
           {session.projectName}
         </span>
+        <button
+          className="icon-btn"
+          onClick={onToggleHalf}
+          title={half ? 'Back to compact panel' : 'Split screen: panel right, your app left'}
+        >
+          {half ? '◫' : '◧'}
+        </button>
         <button
           className="icon-btn"
           onClick={() => window.overlay.openInEditor(session.id)}

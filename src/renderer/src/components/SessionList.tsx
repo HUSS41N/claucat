@@ -3,6 +3,8 @@ import { WalkingCat } from './WalkingCat'
 
 interface Props {
   sessions: SessionSummary[]
+  half: boolean
+  onToggleHalf: () => void
   onSelect: (id: string) => void
   onSettings: () => void
   onCollapse: () => void
@@ -23,13 +25,20 @@ function ago(ts: number): string {
   return `${Math.floor(s / 86400)}d`
 }
 
-export function SessionList({ sessions, onSelect, onSettings, onCollapse }: Props): JSX.Element {
+export function SessionList({ sessions, half, onToggleHalf, onSelect, onSettings, onCollapse }: Props): JSX.Element {
   const visible = sessions.filter((s) => s.state !== 'stale')
   return (
     <>
       <header className="panel-header header-walk">
         <span className="panel-title">Sessions</span>
         <WalkingCat />
+        <button
+          className="icon-btn"
+          onClick={onToggleHalf}
+          title={half ? 'Back to compact panel' : 'Split screen: panel right, your app left'}
+        >
+          {half ? '◫' : '◧'}
+        </button>
         <button className="icon-btn" onClick={onSettings} title="Settings">
           ⚙
         </button>

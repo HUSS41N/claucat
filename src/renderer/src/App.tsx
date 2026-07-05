@@ -4,10 +4,17 @@ import { Bubble } from './components/Bubble'
 import { SessionList } from './components/SessionList'
 import { ChatView } from './components/ChatView'
 import { SettingsView } from './components/SettingsView'
+import { THEMES } from '../../shared/themes'
 
 type Screen = 'bubble' | 'list' | 'chat' | 'settings'
 
-const DEFAULT_SETTINGS: AppSettings = { matrixColor: '#ffffff', animal: 'cat', launchAtLogin: true }
+const DEFAULT_SETTINGS: AppSettings = {
+  matrixColor: '#ffffff',
+  animal: 'cat',
+  launchAtLogin: true,
+  theme: 'glyph',
+  ringStyle: 'chase'
+}
 
 export function App(): JSX.Element {
   const [screen, setScreen] = useState<Screen>('bubble')
@@ -26,6 +33,18 @@ export function App(): JSX.Element {
   useEffect(() => {
     document.documentElement.style.setProperty('--matrix', settings.matrixColor)
   }, [settings.matrixColor])
+
+  // theme drives the panel palette
+  useEffect(() => {
+    const t = THEMES.find((th) => th.id === settings.theme) ?? THEMES[0]
+    const root = document.documentElement.style
+    root.setProperty('--bg', t.bg)
+    root.setProperty('--bg-soft', t.bgSoft)
+    root.setProperty('--text', t.text)
+    root.setProperty('--text-dim', t.textDim)
+    root.setProperty('--accent', t.accent)
+    root.setProperty('--border', t.light ? 'rgba(0, 0, 0, 0.13)' : 'rgba(255, 255, 255, 0.09)')
+  }, [settings.theme])
 
   const changeSettings = (patch: Partial<AppSettings>): void => {
     setSettings((prev) => ({ ...prev, ...patch }))
@@ -59,10 +78,22 @@ export function App(): JSX.Element {
     })
   }, [activeId])
 
-  const go = useCallback((next: Screen, sessionId?: string) => {
-    if (sessionId !== undefined) setActiveId(sessionId)
-    setScreen(next)
-    window.overlay.setView(next === 'bubble' ? 'bubble' : 'panel')
+  const [half, setHalf] = useState(false)
+
+  const go = useCallback(
+    (next: Screen, sessionId?: string) => {
+      if (sessionId !== undefined) setActiveId(sessionId)
+      setScreen(next)
+      window.overlay.setView(next === 'bubble' ? 'bubble' : half ? 'half' : 'panel')
+    },
+    [half]
+  )
+
+  const toggleHalf = useCallback(() => {
+    setHalf((h) => {
+      window.overlay.setView(h ? 'panel' : 'half')
+      return !h
+    })
   }, [])
 
   // pop the panel open when a session is blocked waiting for an approval
@@ -74,7 +105,15 @@ export function App(): JSX.Element {
   const waiting = sessions.filter((s) => s.state === 'waiting').length + approvals.length
 
   if (screen === 'bubble') {
-    return <Bubble running={running} waiting={waiting} animal={settings.animal} onOpen={() => go('list')} />
+    return (
+      <Bubble
+        running={running}
+        waiting={waiting}
+        animal={settings.animal}
+        ringStyle={settings.ringStyle}
+        onOpen={() => go('list')}
+      />
+    )
   }
 
   const active = sessions.find((s) => s.id === activeId) ?? null
@@ -108,10 +147,18 @@ export function App(): JSX.Element {
           onCollapse={() => go('bubble')}
         />
       ) : screen === 'chat' && active ? (
-        <ChatView session={active} onBack={() => go('list')} onCollapse={() => go('bubble')} />
+        <ChatView
+          session={active}
+          half={half}
+          onToggleHalf={toggleHalf}
+          onBack={() => go('list')}
+          onCollapse={() => go('bubble')}
+        />
       ) : (
         <SessionList
           sessions={sessions}
+          half={half}
+          onToggleHalf={toggleHalf}
           onSelect={(id) => go('chat', id)}
           onSettings={() => go('settings')}
           onCollapse={() => go('bubble')}

@@ -1,4 +1,4 @@
-import { app, ipcMain, Tray, Menu, Notification, nativeImage, BrowserWindow } from 'electron'
+import { app, ipcMain, Tray, Menu, Notification, nativeImage, BrowserWindow, screen } from 'electron'
 import { homedir } from 'node:os'
 import { basename } from 'node:path'
 import { execFile } from 'node:child_process'
@@ -29,6 +29,7 @@ const chatBridge = new ChatBridge()
 let win: BrowserWindow | null = null
 let tray: Tray | null = null
 let visibility: VisibilityManager | null = null
+let dragOrigin: number[] | null = null
 
 const gotLock = app.requestSingleInstanceLock()
 if (!gotLock) {
@@ -118,6 +119,32 @@ function openInEditor(cwd: string): void {
   })
 }
 
+function loginClaude(): void {
+  // open a Terminal running the interactive login flow
+  const script = 'tell application "Terminal"\nactivate\ndo script "claude /login"\nend tell'
+  execFile('osascript', script.split('\n').flatMap((l) => ['-e', l]))
+}
+
+/** half-screen split: push the last-used other app to the left half */
+function splitOtherAppLeft(): void {
+  const other = visibility?.lastOtherApp
+  if (!other) return
+  const b = win?.getBounds()
+  if (!b) return
+  const { workArea } = screen.getDisplayMatching(b)
+  const script = [
+    'tell application "System Events"',
+    `tell process "${other.replace(/"/g, '')}"`,
+    `set position of front window to {${workArea.x}, ${workArea.y}}`,
+    `set size of front window to {${Math.floor(workArea.width / 2)}, ${workArea.height}}`,
+    'end tell',
+    'end tell'
+  ]
+  execFile('osascript', script.flatMap((l) => ['-e', l]), () => {
+    // needs Accessibility permission — silently skip if denied
+  })
+}
+
 function setupTray(): void {
   tray = new Tray(nativeImage.createEmpty())
   tray.setTitle('✳')
@@ -165,7 +192,21 @@ function setupIpc(): void {
   ipcMain.handle('hooks:status', () => hooksInstalled())
   ipcMain.handle('hooks:install', () => installHooks())
   ipcMain.on('view:set', (_e, view: ViewMode) => {
-    if (win) setView(win, view)
+    if (!win) return
+    if (view === 'half') splitOtherAppLeft()
+    setView(win, view)
+  })
+  ipcMain.on('claude:login', () => loginClaude())
+  ipcMain.on('drag:start', () => {
+    dragOrigin = win?.getPosition() ?? null
+  })
+  ipcMain.on('drag:move', (_e, dx: number, dy: number) => {
+    if (!win || !dragOrigin) return
+    const b = win.getBounds()
+    const { workArea } = screen.getDisplayMatching(b)
+    const x = Math.max(workArea.x, Math.min(dragOrigin[0] + dx, workArea.x + workArea.width - b.width))
+    const y = Math.max(workArea.y, Math.min(dragOrigin[1] + dy, workArea.y + workArea.height - b.height))
+    win.setPosition(x, y, false)
   })
   ipcMain.on('chat:send', (_e, sessionId: string, text: string) => {
     const info = watcher.getRecordInfo(sessionId)

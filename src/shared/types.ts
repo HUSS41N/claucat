@@ -55,7 +55,7 @@ export type ChatEvent =
   | { type: 'redirect'; sessionId: string; newSessionId: string }
   | { type: 'done'; sessionId: string; ok: boolean; error?: string }
 
-export type ViewMode = 'bubble' | 'panel'
+export type ViewMode = 'bubble' | 'panel' | 'half'
 
 export type Animal = 'cat' | 'dog' | 'bunny' | 'fox'
 
@@ -63,6 +63,8 @@ export interface AppSettings {
   matrixColor: string
   animal: Animal
   launchAtLogin: boolean
+  theme: string
+  ringStyle: string
 }
 
 export interface OverlayApi {
@@ -80,6 +82,9 @@ export interface OverlayApi {
   snooze(minutes: number): void
   getSettings(): Promise<AppSettings>
   setSettings(patch: Partial<AppSettings>): Promise<AppSettings>
+  loginClaude(): void
+  dragStart(): void
+  dragMove(dx: number, dy: number): void
   setView(view: ViewMode): void
   hooksStatus(): Promise<boolean>
   installHooks(): Promise<{ ok: boolean; error?: string }>

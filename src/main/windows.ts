@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import type { ViewMode } from '../shared/types'
 
 const MARGIN = 20
-const SIZES: Record<ViewMode, { width: number; height: number }> = {
+const SIZES: Record<Exclude<ViewMode, 'half'>, { width: number; height: number }> = {
   bubble: { width: 92, height: 92 },
   panel: { width: 400, height: 660 }
 }
@@ -67,6 +67,13 @@ function bottomRightPosition(size: { width: number; height: number }): { x: numb
 
 /** Resize between bubble and panel keeping the bottom-right corner anchored. */
 export function setView(win: BrowserWindow, view: ViewMode): void {
+  if (view === 'half') {
+    // take the right half of the current display
+    const { workArea } = screen.getDisplayMatching(win.getBounds())
+    const w = Math.floor(workArea.width / 2)
+    win.setBounds({ x: workArea.x + workArea.width - w, y: workArea.y, width: w, height: workArea.height }, false)
+    return
+  }
   const size = SIZES[view]
   const bounds = win.getBounds()
   const anchorRight = bounds.x + bounds.width

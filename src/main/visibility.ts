@@ -2,7 +2,7 @@ import { BrowserWindow } from 'electron'
 import { execFile } from 'node:child_process'
 
 const VSCODE_APPS = ['Code', 'Visual Studio Code', 'Code - Insiders', 'Cursor']
-const POLL_MS = 2000
+const POLL_MS = 1200
 
 /**
  * Decides whether the bubble should be on screen.
@@ -19,6 +19,10 @@ export class VisibilityManager {
   private pollTimer: NodeJS.Timeout | null = null
   private scriptFailures = 0
   private projectNames: () => string[]
+  /** consecutive polls NOT on a tracked editor window — hide instantly, show with hysteresis */
+  private clearPolls = 0
+  /** last frontmost app that wasn't us — used by half-screen split */
+  lastOtherApp = ''
 
   constructor(win: BrowserWindow, projectNames: () => string[]) {
     this.win = win
@@ -88,6 +92,7 @@ export class VisibilityManager {
           }
           this.scriptFailures = 0
           const [appName = '', winTitle = ''] = stdout.trim().split('|||')
+          if (appName && appName !== 'Electron' && appName !== 'GlyphCat') this.lastOtherApp = appName
           const inVSCode = VSCODE_APPS.some((a) => appName === a || appName.startsWith(a))
           let onTrackedProject = false
           if (inVSCode) {
@@ -96,7 +101,16 @@ export class VisibilityManager {
             // no window title (no accessibility permission) → treat any VS Code focus as a match
             onTrackedProject = title === '' || names.some((n) => n && title.includes(n.toLowerCase()))
           }
-          this.hiddenForEditor = inVSCode && onTrackedProject
+          // hide immediately; require 3 consecutive clear polls before showing
+          // again, so transient VS Code popups (new-terminal picker, quick open)
+          // don't flash the bubble onto the screen
+          if (inVSCode && onTrackedProject) {
+            this.clearPolls = 0
+            this.hiddenForEditor = true
+          } else {
+            this.clearPolls++
+            if (this.clearPolls >= 3) this.hiddenForEditor = false
+          }
           this.apply()
           resolve()
         }
