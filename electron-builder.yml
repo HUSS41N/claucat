@@ -1,0 +1,14 @@
+appId: com.tph.glyphcat
+productName: GlyphCat
+# the Agent SDK spawns its bundled cli.js as a child process — keep real files
+asar: false
+directories:
+  output: dist
+files:
+  - out/**
+  - package.json
+mac:
+  target: dmg
+  category: public.app-category.developer-tools
+  extendInfo:
+    LSUIElement: true
