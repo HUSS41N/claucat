@@ -1,5 +1,5 @@
-appId: com.tph.glyphcat
-productName: GlyphCat
+appId: com.huss41n.claucat
+productName: ClauCat
 # the Agent SDK spawns its bundled cli.js as a child process — keep real files
 asar: false
 directories:

@@ -53,7 +53,7 @@ export class ChatBridge extends EventEmitter {
             const allowed = await this.askPermission(sessionId, toolName, input)
             return allowed
               ? { behavior: 'allow', updatedInput: input }
-              : { behavior: 'deny', message: 'Denied from GlyphCat' }
+              : { behavior: 'deny', message: 'Denied from ClauCat' }
           }
         }
       })

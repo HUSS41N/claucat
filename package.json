@@ -1,11 +1,11 @@
 {
-  "name": "glyphcat",
+  "name": "claucat",
   "version": "0.1.0",
   "description": "A glyph-matrix pixel cat that floats above every app, tracks your Claude Code sessions, and lets you approve, chat, and monitor from anywhere",
   "main": "./out/main/index.js",
-  "author": "The Product Highway",
+  "author": "Md Hussain (HUSS41N)",
   "license": "MIT",
-  "homepage": "https://github.com/theproducthighway/glyphcat",
+  "homepage": "https://github.com/HUSS41N/claucat",
   "private": true,
   "scripts": {
     "dev": "electron-vite dev",

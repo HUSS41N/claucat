@@ -149,7 +149,7 @@ function splitOtherAppLeft(): void {
 function setupTray(): void {
   tray = new Tray(nativeImage.createEmpty())
   tray.setTitle('✳')
-  tray.setToolTip('GlyphCat')
+  tray.setToolTip('ClauCat')
   tray.setContextMenu(
     Menu.buildFromTemplate([
       {
@@ -171,14 +171,14 @@ function setupTray(): void {
         label: 'Reinstall Claude Code hooks',
         click: async () => {
           const res = await installHooks()
-          notify('GlyphCat', res.ok ? 'Hooks installed.' : `Hook install failed: ${res.error}`)
+          notify('ClauCat', res.ok ? 'Hooks installed.' : `Hook install failed: ${res.error}`)
         }
       },
       {
         label: 'Uninstall hooks',
         click: async () => {
           const res = await uninstallHooks()
-          notify('GlyphCat', res.ok ? 'Hooks removed.' : `Uninstall failed: ${res.error}`)
+          notify('ClauCat', res.ok ? 'Hooks removed.' : `Uninstall failed: ${res.error}`)
         }
       },
       { type: 'separator' },

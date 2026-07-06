@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🐈‍⬛ GlyphCat
+# 🐈‍⬛ ClauCat
 
 **A glyph-matrix pixel cat that floats above everything and babysits your Claude Code sessions.**
 
@@ -8,13 +8,15 @@
 
 `⬛⬜⬛` &nbsp; Nothing-phone-style LED pet &nbsp;·&nbsp; approve permissions from anywhere &nbsp;·&nbsp; chat with any session &nbsp;·&nbsp; macOS
 
+Created by **Md Hussain** ([@HUSS41N](https://github.com/HUSS41N))
+
 </div>
 
 ---
 
 ## Why
 
-Claude Code runs long agentic sessions in your terminal or VS Code. You switch to the browser, and… did it finish? Is it stuck waiting for you to press *Allow*? GlyphCat is a tiny always-on-top bubble in the corner of your screen — above Chrome, Slack, everything, on every Space and fullscreen app — that answers those questions without you ever tabbing back.
+Claude Code runs long agentic sessions in your terminal or VS Code. You switch to the browser, and… did it finish? Is it stuck waiting for you to press *Allow*? ClauCat is a tiny always-on-top bubble in the corner of your screen — above Chrome, Slack, everything, on every Space and fullscreen app — that answers those questions without you ever tabbing back.
 
 ## Features
 
@@ -22,7 +24,7 @@ Claude Code runs long agentic sessions in your terminal or VS Code. You switch t
 Discovers **every** Claude Code session on your machine (any terminal, any VS Code window) by tailing `~/.claude/projects/**/*.jsonl`, and streams transcripts in real time — messages, thinking blocks (collapsed, VS-Code-extension style), todo checklists, and every tool call with its actual command (`⚙ Bash — npm test`).
 
 ### ✅ Approve permissions from the bubble
-The headline feature. When a session hits a permission prompt, GlyphCat intercepts it via a blocking `PermissionRequest` hook:
+The headline feature. When a session hits a permission prompt, ClauCat intercepts it via a blocking `PermissionRequest` hook:
 
 - macOS notification with the exact command Claude wants to run
 - Allow / Deny card in the bubble — your click answers the **terminal** session
@@ -35,26 +37,30 @@ Send follow-ups to any idle session straight from the bubble (Claude Agent SDK s
 ### 🐱 The glyph pet
 A 12×12 LED-matrix pet on a black circle, straight off the back of a Nothing phone. It sits calm when idle; while a session is working it **thinks** — shimmering pixels, wandering eyes, the occasional blink — with a pixelated progress ring chasing around the bubble. Amber ring = a session needs you.
 
-Pick your pet (cat / dog / bunny / fox) and your matrix color in Settings. There's also a tiny pixel cat that strolls across the panel header, because why not.
+Pick your pet (**cat / dog / bunny / fox**), your matrix color, one of **12 loading animations**, and one of **20 editor themes** (GitHub Dark/Light, Dracula, Nord, Tokyo Night, Catppuccin, Gruvbox, Synthwave '84, …) in Settings. There's also a tiny pixel cat that strolls across the panel header, because why not.
 
-### 🫥 Stays out of your way
-- **Auto-hide**: when you focus the VS Code window of a tracked project, the bubble disappears — you're already looking at the session
-- **Snooze**: 30 min from the panel, 30 min / 1 h / 3 h from the tray; snoozing also mutes notifications
-- **Draggable**: grab the ring around the circle and put it anywhere — it can't fall off the screen
+### ⚡ Built for doing other things
+That's the whole point: keep working, browsing, or slacking while Claude grinds — and stay in control.
+
+- **Half-screen split** (◧): the panel takes the right half of your display and ClauCat moves the app you were just using to the left half — instant monitor-while-you-work layout
+- **Auto-hide**: when you focus the VS Code window of a tracked project, the bubble disappears (you're already looking at it) — toggleable in Settings
+- **Snooze**: 30 min from the panel; 30 min / 1 h / 3 h from the tray; snoozing also mutes notifications
+- **Draggable**: grab the bubble (or the ring around it) and put it anywhere — it can't fall off the screen
+- **Jump to VS Code** (⧉): opens/focuses that session's project window
 - Menu-bar app, no Dock icon, launches at login (toggleable)
 
 ## Install
 
 ```bash
-git clone https://github.com/theproducthighway/glyphcat
-cd glyphcat
+git clone https://github.com/HUSS41N/claucat
+cd claucat
 npm install
-npm run dist        # builds GlyphCat-<version>-arm64.dmg into dist/
+npm run dist        # builds ClauCat-<version>-arm64.dmg into dist/
 ```
 
-Open the `.dmg`, drag **GlyphCat** to Applications, launch. On first run it merges its hooks into `~/.claude/settings.json` (a `.claude-overlay.bak` backup is written; *Uninstall hooks* in the tray menu removes only GlyphCat's entries). Sessions started **after** install fire the hooks.
+Open the `.dmg`, drag **ClauCat** to Applications, launch. On first run it merges its hooks into `~/.claude/settings.json` (a backup is written; *Uninstall hooks* in the tray menu removes only ClauCat's entries). Sessions started **after** install fire the hooks.
 
-For two-way chat you need the `claude` CLI on your PATH.
+For two-way chat you need the `claude` CLI on your PATH (there's a *Log in to Claude* button in Settings).
 
 ### Development
 
@@ -68,7 +74,7 @@ npm run typecheck
 ## How it works
 
 ```
-┌─ terminal / VS Code ────────┐        ┌─ GlyphCat ──────────────────────┐
+┌─ terminal / VS Code ────────┐        ┌─ ClauCat ───────────────────────┐
 │  claude (interactive)       │        │  Electron menu-bar app          │
 │   ├─ writes JSONL transcript ─────────▶ chokidar tail → live UI        │
 │   ├─ Stop/Notification hook ──curl───▶ localhost:43917 → notifications │
@@ -79,7 +85,7 @@ npm run typecheck
 
 - **Transcripts**: parsed defensively from `~/.claude/projects/<project>/<session>.jsonl` (the format is internal to Claude Code and may change)
 - **Status**: hook events give instant running / needs-input / idle state; file mtime is the fallback
-- **Remote approval**: the `PermissionRequest` hook blocks while GlyphCat holds the HTTP request; the hook's stdout JSON returns `{"decision": {"behavior": "allow"}}` to Claude Code
+- **Remote approval**: the `PermissionRequest` hook blocks while ClauCat holds the HTTP request; the hook's stdout JSON returns `{"decision": {"behavior": "allow"}}` to Claude Code
 - **Chat**: `@anthropic-ai/claude-agent-sdk` `query({ options: { resume: <sessionId> } })` — headless turns append to the same session
 
 ## Honest limitations
@@ -90,4 +96,4 @@ npm run typecheck
 
 ## License
 
-MIT — do whatever, no warranty. Not affiliated with Anthropic or Nothing.
+MIT © [Md Hussain (HUSS41N)](https://github.com/HUSS41N) — do whatever, no warranty. Not affiliated with Anthropic or Nothing.

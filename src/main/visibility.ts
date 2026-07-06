@@ -94,7 +94,7 @@ export class VisibilityManager {
           }
           this.scriptFailures = 0
           const [appName = '', winTitle = ''] = stdout.trim().split('|||')
-          if (appName && appName !== 'Electron' && appName !== 'GlyphCat') this.lastOtherApp = appName
+          if (appName && appName !== 'Electron' && appName !== 'ClauCat') this.lastOtherApp = appName
           const inVSCode = VSCODE_APPS.some((a) => appName === a || appName.startsWith(a))
           let onTrackedProject = false
           if (inVSCode) {
