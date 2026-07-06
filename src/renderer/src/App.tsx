@@ -14,7 +14,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   launchAtLogin: true,
   theme: 'glyph',
   ringStyle: 'chase',
-  hideInVSCode: true
+  hideInVSCode: true,
+  bubblePos: null
 }
 
 export function App(): JSX.Element {

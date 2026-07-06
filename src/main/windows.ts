@@ -8,11 +8,13 @@ const SIZES: Record<Exclude<ViewMode, 'half'>, { width: number; height: number }
   panel: { width: 400, height: 660 }
 }
 
-export function createOverlayWindow(): BrowserWindow {
+export function createOverlayWindow(savedPos: { x: number; y: number } | null = null): BrowserWindow {
   const size = SIZES.bubble
+  const restored =
+    savedPos && rectOnAnyDisplay({ ...savedPos, ...size }) ? savedPos : bottomRightPosition(size)
   const win = new BrowserWindow({
     ...size,
-    ...bottomRightPosition(size),
+    ...restored,
     show: false,
     frame: false,
     transparent: true,
@@ -57,11 +59,53 @@ export function createOverlayWindow(): BrowserWindow {
   return win
 }
 
-function bottomRightPosition(size: { width: number; height: number }): { x: number; y: number } {
-  const { workArea } = screen.getPrimaryDisplay()
+function bottomRightPosition(
+  size: { width: number; height: number },
+  display = screen.getPrimaryDisplay()
+): { x: number; y: number } {
+  const { workArea } = display
   return {
     x: workArea.x + workArea.width - size.width - MARGIN,
     y: workArea.y + workArea.height - size.height - MARGIN
+  }
+}
+
+interface Rect {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+function rectOnAnyDisplay(r: Rect): boolean {
+  return screen.getAllDisplays().some((d) => {
+    const w = d.workArea
+    return r.x < w.x + w.width && r.x + r.width > w.x && r.y < w.y + w.height && r.y + r.height > w.y
+  })
+}
+
+/** clamp a proposed rect into the workArea of whichever display it overlaps most */
+export function clampToNearestDisplay(r: Rect): { x: number; y: number } {
+  const { workArea } = screen.getDisplayMatching(r)
+  return {
+    x: Math.max(workArea.x, Math.min(r.x, workArea.x + workArea.width - r.width)),
+    y: Math.max(workArea.y, Math.min(r.y, workArea.y + workArea.height - r.height))
+  }
+}
+
+/** park the bubble bottom-right of the given display */
+export function moveToDisplay(win: BrowserWindow, display: Electron.Display): void {
+  const b = win.getBounds()
+  const pos = bottomRightPosition({ width: b.width, height: b.height }, display)
+  win.setPosition(pos.x, pos.y, false)
+}
+
+/** if the window's display disappeared, snap back to the primary display */
+export function ensureOnScreen(win: BrowserWindow): void {
+  const b = win.getBounds()
+  if (!rectOnAnyDisplay(b)) {
+    const pos = bottomRightPosition({ width: b.width, height: b.height })
+    win.setPosition(pos.x, pos.y, false)
   }
 }
 

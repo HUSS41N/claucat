@@ -2,7 +2,7 @@ import { app, ipcMain, Tray, Menu, Notification, nativeImage, BrowserWindow, scr
 import { homedir } from 'node:os'
 import { basename } from 'node:path'
 import { execFile } from 'node:child_process'
-import { createOverlayWindow, setView } from './windows'
+import { createOverlayWindow, setView, clampToNearestDisplay, moveToDisplay, ensureOnScreen } from './windows'
 import { SessionWatcher } from './session-watcher'
 import { HookServer } from './hook-server'
 import { hooksInstalled, installHooks, uninstallHooks } from './hook-installer'
@@ -30,6 +30,19 @@ let win: BrowserWindow | null = null
 let tray: Tray | null = null
 let visibility: VisibilityManager | null = null
 let dragOrigin: number[] | null = null
+let currentView: ViewMode = 'bubble'
+let savePosTimer: NodeJS.Timeout | null = null
+
+/** remember where the user parked the bubble (debounced; bubble view only) */
+function saveBubblePos(): void {
+  if (currentView !== 'bubble' || !win) return
+  if (savePosTimer) clearTimeout(savePosTimer)
+  savePosTimer = setTimeout(() => {
+    if (!win || currentView !== 'bubble') return
+    const [x, y] = win.getPosition()
+    setSettings({ bubblePos: { x, y } })
+  }, 500)
+}
 
 const gotLock = app.requestSingleInstanceLock()
 if (!gotLock) {
@@ -41,7 +54,16 @@ if (!gotLock) {
 async function boot(): Promise<void> {
   if (process.platform === 'darwin') app.dock.hide()
 
-  win = createOverlayWindow()
+  win = createOverlayWindow(getSettings().bubblePos)
+  win.on('moved', saveBubblePos)
+  screen.on('display-removed', () => {
+    if (win) ensureOnScreen(win)
+    setupTray()
+  })
+  screen.on('display-added', () => setupTray())
+  screen.on('display-metrics-changed', () => {
+    if (win) ensureOnScreen(win)
+  })
   visibility = new VisibilityManager(win, () =>
     watcher
       .getSessions()
@@ -147,14 +169,29 @@ function splitOtherAppLeft(): void {
 }
 
 function setupTray(): void {
-  tray = new Tray(nativeImage.createEmpty())
-  tray.setTitle('✳')
-  tray.setToolTip('ClauCat')
+  if (!tray) {
+    tray = new Tray(nativeImage.createEmpty())
+    tray.setTitle('✳')
+    tray.setToolTip('ClauCat')
+  }
+  const displays = screen.getAllDisplays()
   tray.setContextMenu(
     Menu.buildFromTemplate([
       {
         label: 'Show / Hide bubble',
         click: () => visibility?.toggleManual()
+      },
+      {
+        label: 'Move to display',
+        visible: displays.length > 1,
+        submenu: displays.map((d, i) => ({
+          label: `Display ${i + 1}${d.internal ? ' (built-in)' : ''} — ${d.size.width}×${d.size.height}`,
+          click: () => {
+            if (!win) return
+            moveToDisplay(win, d)
+            saveBubblePos()
+          }
+        }))
       },
       {
         label: 'Snooze',
@@ -194,6 +231,7 @@ function setupIpc(): void {
   ipcMain.handle('hooks:install', () => installHooks())
   ipcMain.on('view:set', (_e, view: ViewMode) => {
     if (!win) return
+    currentView = view
     if (view === 'half') splitOtherAppLeft()
     setView(win, view)
   })
@@ -204,10 +242,16 @@ function setupIpc(): void {
   ipcMain.on('drag:move', (_e, dx: number, dy: number) => {
     if (!win || !dragOrigin) return
     const b = win.getBounds()
-    const { workArea } = screen.getDisplayMatching(b)
-    const x = Math.max(workArea.x, Math.min(dragOrigin[0] + dx, workArea.x + workArea.width - b.width))
-    const y = Math.max(workArea.y, Math.min(dragOrigin[1] + dy, workArea.y + workArea.height - b.height))
-    win.setPosition(x, y, false)
+    // clamp against the display the PROPOSED position lands on, so the bubble
+    // can be dragged across monitors instead of sticking to its current one
+    const pos = clampToNearestDisplay({
+      x: dragOrigin[0] + dx,
+      y: dragOrigin[1] + dy,
+      width: b.width,
+      height: b.height
+    })
+    win.setPosition(pos.x, pos.y, false)
+    saveBubblePos()
   })
   ipcMain.on('chat:send', (_e, sessionId: string, text: string) => {
     const info = watcher.getRecordInfo(sessionId)

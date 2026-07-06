@@ -67,6 +67,8 @@ export interface AppSettings {
   ringStyle: string
   /** auto-hide the bubble while a tracked project's VS Code window is focused */
   hideInVSCode: boolean
+  /** last bubble position (any display) — restored on launch; null = bottom-right of primary */
+  bubblePos: { x: number; y: number } | null
 }
 
 export interface OverlayApi {

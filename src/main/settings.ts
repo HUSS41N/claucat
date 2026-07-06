@@ -10,7 +10,15 @@ const DEFAULTS: AppSettings = {
   launchAtLogin: true,
   theme: 'glyph',
   ringStyle: 'chase',
-  hideInVSCode: true
+  hideInVSCode: true,
+  bubblePos: null
+}
+
+function validPos(p: unknown): { x: number; y: number } | null {
+  if (p && typeof p === 'object' && Number.isFinite((p as any).x) && Number.isFinite((p as any).y)) {
+    return { x: Math.round((p as any).x), y: Math.round((p as any).y) }
+  }
+  return null
 }
 
 const ANIMALS: Animal[] = ['cat', 'dog', 'bunny', 'fox']
@@ -31,7 +39,8 @@ export function getSettings(): AppSettings {
       launchAtLogin: typeof raw.launchAtLogin === 'boolean' ? raw.launchAtLogin : DEFAULTS.launchAtLogin,
       theme: THEME_IDS.includes(raw.theme) ? raw.theme : DEFAULTS.theme,
       ringStyle: RING_STYLE_IDS.includes(raw.ringStyle) ? raw.ringStyle : DEFAULTS.ringStyle,
-      hideInVSCode: typeof raw.hideInVSCode === 'boolean' ? raw.hideInVSCode : DEFAULTS.hideInVSCode
+      hideInVSCode: typeof raw.hideInVSCode === 'boolean' ? raw.hideInVSCode : DEFAULTS.hideInVSCode,
+      bubblePos: validPos(raw.bubblePos)
     }
   } catch {
     cached = { ...DEFAULTS }
@@ -45,6 +54,7 @@ export function setSettings(patch: Partial<AppSettings>): AppSettings {
   if (!ANIMALS.includes(next.animal)) next.animal = DEFAULTS.animal
   if (!THEME_IDS.includes(next.theme)) next.theme = DEFAULTS.theme
   if (!RING_STYLE_IDS.includes(next.ringStyle)) next.ringStyle = DEFAULTS.ringStyle
+  next.bubblePos = validPos(next.bubblePos)
   cached = next
   try {
     writeFileSync(settingsPath(), JSON.stringify(next, null, 2))
